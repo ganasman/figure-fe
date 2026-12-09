@@ -4,7 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
 import { greeting } from "@/lib/format";
-import { CameraIcon, HomeIcon } from "@/components/Icons";
+import { CameraIcon, HomeIcon, ChatIcon } from "@/components/Icons";
+
 
 const ACTIONS = [
   { href: "/profit-calculator", label: "Profit calculator" },
@@ -20,16 +21,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => { if (!loading && !user) router.replace("/sign-in"); }, [loading, user, router]);
 
   // The input-sales screen is full screen, without the shell.
-  if (path === "/input-sales") return <>{children}</>;
+  if (path === "/input-sales" || path === "/ai-chat") return <>{children}</>;
   if (loading || !user) return <div className="bg-figure-app min-h-screen" />;
 
   return (
     <div className="bg-figure-app flex min-h-screen flex-col px-4 pb-6 pt-5">
       <header className="mb-3 flex items-start justify-between">
         <p className="font-serif text-[11px] leading-tight text-brand-dark">{greeting()},<br />{user.companyName}</p>
-        {path !== "/dashboard" && (
-          <Link href="/dashboard" aria-label="Home" className="text-brand-dark"><HomeIcon /></Link>
-        )}
+        <div className="flex items-center gap-3">
+          {path !== "/dashboard" && (
+            <Link href="/dashboard" aria-label="Home" className="text-brand-dark"><HomeIcon /></Link>
+          )}
+          <Link href="/ai-chat" aria-label="Ask the business assistant" className="grid h-9 w-9 place-items-center rounded-full bg-lime text-ink">
+            <ChatIcon />
+          </Link>
+        </div>
       </header>
       <Link href="/profile" className="mb-4 block rounded-full bg-ink py-1 text-center font-display text-[10px] font-extrabold uppercase text-white">
         Profile

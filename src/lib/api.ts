@@ -1,7 +1,7 @@
 import type {
-  AuthResponse, DashboardData, ExpenseSummary, ExportScope, InventoryItem, Period, ProfitSummary, ScanResult, User,
+  AuthResponse, DashboardData, ExpenseSummary, ExportScope, InventoryItem, Period, ProfitSummary, ScanResult, User, ChatReply
 } from "./types";
-import { buildMockCsv, mockDashboard, mockExpenses, mockInventory, mockProfit, mockScan } from "./mock";
+import { buildMockCsv, mockDashboard, mockExpenses, mockInventory, mockProfit, mockScan, mockChatReply } from "./mock";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
 const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
@@ -82,4 +82,7 @@ export const api = {
     if (!res.ok) throw new ApiError(res.status, "Couldn’t export your data. Please try again.");
     return { blob: await res.blob(), filename: `figure-${scope}-${year}-${mm}.xlsx` };
   },
+
+   chat: (message: string): Promise<ChatReply> =>
+    USE_MOCK ? wait(mockChatReply(message), 900) : request("/ai/chat", { method: "POST", body: JSON.stringify({ message }) }),
 };

@@ -21,3 +21,16 @@ export interface Receipt { id: string; items: string[]; income: number }
 export interface ScanResult { receipts: Receipt[] }
 
 export type ExportScope = "all" | "summary" | "sales" | "expenses" | "inventory";
+
+export interface ChatMetric { label: string; value: string; changePct?: number }
+export interface ChatReply {
+  id: string;
+  label?: string;      // small tag above the headline, e.g. "Weekly sales"
+  headline?: string;   // e.g. "Revenue is up this week"
+  text: string;        // main answer (required)
+  metrics?: ChatMetric[];
+  source?: string;     // e.g. "Sales dashboard"
+}
+export type ChatMessage =
+  | { id: string; role: "user"; text: string }
+  | { id: string; role: "assistant"; reply: ChatReply };

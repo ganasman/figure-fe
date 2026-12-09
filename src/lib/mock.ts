@@ -54,3 +54,17 @@ export function buildMockCsv(scope: string, month: number, year: number): string
   const keys = scope === "all" ? Object.keys(sections) : [scope];
   return "\uFEFF" + keys.map((k) => sections[k].join("\n")).join("\n\n");
 }
+
+export const mockChatReply = (question: string): import("./types").ChatReply => {
+  const q = question.toLowerCase();
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  if (/stock|inventory|restock/.test(q))
+    return { id, label: "Inventory", headline: "2 products need restocking",
+      text: "Kopi O is running low (8 left) and Roti canai is out of stock.", source: "Inventory · Example data" };
+  if (/week|sales|revenue|income/.test(q))
+    return { id, label: "Weekly sales", headline: "Revenue is up this week",
+      text: "You brought in RM 12,480, up 8.4% from last week.",
+      metrics: [{ label: "Revenue", value: "RM 12,480", changePct: 8.4 }, { label: "Orders", value: "186", changePct: 6.9 }],
+      source: "Sales dashboard · Example data" };
+  return { id, text: "I can answer questions about your sales, stock and expenses. Try asking “How were sales this week?”" };
+};

@@ -16,8 +16,9 @@ and `NEXT_PUBLIC_API_URL` to the backend URL.
 - `src/lib/api.ts` – **the only place that talks to the backend**; change endpoints here
 - `src/lib/types.ts` – data shapes the FE expects (backend DTOs should match these)
 - `src/lib/mock.ts` – mock data
+- `src/app/(app)/ai-chat/page.tsx` – AI business assistant chat (full screen, no app shell)
 
-## Proposed API contract (for the backend developer)
+## Proposed API contract (for the backend)
 All endpoints except `/auth/*` need `Authorization: Bearer <token>`. Amounts are plain numbers in MYR.
 Errors: non-2xx with JSON `{ "message": "..." }`.
 
@@ -30,7 +31,8 @@ Errors: non-2xx with JSON `{ "message": "..." }`.
 | GET | `/reports/profit?month=1-12&year=YYYY` | – | `{month, year, revenue, cost, profit}` |
 | GET | `/reports/expenses?month=1-12&year=YYYY` | – | `{month, year, total, breakdown:[{category, amount}]}` |
 | GET | `/inventory` | – | `[{id, name, stock}]` |
-| POST | `/sales/scan` | multipart, field `images` (1+ receipt photos) | `{receipts:[{id, items:[string], income}]}` – BE runs OCR **and saves** the sales |
+| POST | `/sales/scan` | multipart, field `images` (1+ receipt photos) | `{receipts:[{id, items:[string], income}]}` – BE runs 
+| POST | `/ai/chat` | `{message}` | `{id, label?, headline?, text, metrics?:[{label, value, changePct?}], source?}` – see AI chat below |OCR **and saves** the sales |
 
 Expense categories used by the design: Salary, Suppliers, Fees, Marketing, Others.
 
@@ -39,3 +41,30 @@ Expense categories used by the design: Salary, Suppliers, Fees, Marketing, Other
 Suggested sheets: **Summary** (revenue, cost, profit, total expenses, capital), **Sales** (date, receipt, items, income),
 **Expenses** (date, category, amount), **Inventory** (product, stock). `scope=all` returns every sheet; the others return one.
 In mock mode the FE downloads a `.csv` instead.
+
+### AI chat
+`POST /ai/chat` with body `{ "message": "How were sales this week?" }`.
+
+Only `id` and `text` are required. `label`, `headline`, `metrics` and `source` are optional,
+and the answer card in the FE adapts to whichever fields are present.
+
+```json
+{
+  "id": "msg_123",
+  "label": "Weekly sales",
+  "headline": "Revenue is up this week",
+  "text": "You brought in RM 12,480, up 8.4% from last week.",
+  "metrics": [
+    { "label": "Revenue", "value": "RM 12,480", "changePct": 8.4 },
+    { "label": "Orders", "value": "186", "changePct": 6.9 }
+  ],
+  "source": "Sales dashboard"
+}
+```
+
+Notes:
+- `metrics[].value` is a display string (already formatted, e.g. `"RM 12,480"`), not a raw number.
+- `changePct` can be negative; the FE shows an up or down arrow accordingly.
+- The FE currently sends only the latest message and does not keep history across page reloads.
+  If the AI needs conversation context, add a `history` field to the request.
+- Mock mode answers keywords like "sales", "week" and "stock" with example data.
